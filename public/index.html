@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorties Sportives - Gestion</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚴 Gestion de mes Sorties Sportives</h1>
+            <nav>
+                <button id="btnSorties" class="nav-btn active">Sorties</button>
+                <button id="btnCircuits" class="nav-btn">Circuits</button>
+                <button id="btnConfig" class="nav-btn">Configuration</button>
+                <button id="btnRuffier" class="nav-btn">Calculatrice Ruffier</button>
+                <button id="btnNouvelleSortie" class="btn-primary">+ Nouvelle Sortie</button>
+            </nav>
+        </header>
+
+        <!-- Section Sorties -->
+        <section id="sectionSorties" class="section active">
+            <h2>Historique des sorties</h2>
+            <div class="filters">
+                <select id="filterType">
+                    <option value="">Tous types</option>
+                    <option value="velo">Vélo</option>
+                    <option value="pied">À pied</option>
+                </select>
+                <select id="filterCircuit">
+                    <option value="">Tous circuits</option>
+                </select>
+            </div>
+            <div id="listeSorties" class="liste-items"></div>
+        </section>
+
+        <!-- Section Circuits -->
+        <section id="sectionCircuits" class="section">
+            <h2>Mes circuits</h2>
+            <button id="btnNouveauCircuit" class="btn-primary">+ Nouveau Circuit</button>
+            <div id="listeCircuits" class="liste-items"></div>
+        </section>
+
+        <!-- Section Configuration -->
+        <section id="sectionConfig" class="section">
+            <h2>Configuration physiologique</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Suivez l'évolution de vos paramètres physiologiques au fil du temps.</p>
+            
+            <div class="config-form-card">
+                <h3>Nouvelle mesure</h3>
+                <form id="formConfig">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date *</label>
+                            <input type="date" id="config_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Poids (kg) *</label>
+                            <input type="number" step="0.1" id="config_poids" required>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin: 20px 0 15px;">Fréquences cardiaques</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pulsations au repos (bpm) *</label>
+                            <input type="number" id="config_pulsations_repos" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Pulsations max (bpm) *</label>
+                            <input type="number" id="config_pulsations_max" required>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin: 20px 0 15px;">Zones d'entraînement</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Seuil bas (bpm) *</label>
+                            <input type="number" id="config_seuil_bas" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Seuil haut (bpm) *</label>
+                            <input type="number" id="config_seuil_haut" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </form>
+            </div>
+            
+            <h3 style="margin-top: 40px;">Historique des mesures</h3>
+            <div id="listeConfigurations" class="liste-items"></div>
+        </section>
+
+        <!-- Section Calculatrice Ruffier-Dickson -->
+        <section id="sectionRuffier" class="section">
+            <h2>Calculatrice Ruffier-Dickson</h2>
+            <div class="ruffier-container">
+                <div class="ruffier-info">
+                    <h3>Test de Ruffier-Dickson</h3>
+                    <p>Ce test évalue votre condition physique et capacité de récupération cardiaque.</p>
+                    <h4>Protocole :</h4>
+                    <ol>
+                        <li>Mesurer votre fréquence cardiaque au repos (P0)</li>
+                        <li>Faire 30 flexions complètes en 45 secondes</li>
+                        <li>Mesurer immédiatement votre fréquence cardiaque (P1)</li>
+                        <li>Attendre 1 minute et mesurer à nouveau (P2)</li>
+                    </ol>
+                </div>
+                
+                <div class="ruffier-calculator">
+                    <h3>Calcul de l'indice</h3>
+                    <div class="form-group">
+                        <label>P0 - Fréquence cardiaque au repos (bpm)</label>
+                        <input type="number" id="p0" placeholder="Ex: 70">
+                    </div>
+                    <div class="form-group">
+                        <label>P1 - Fréquence après effort (bpm)</label>
+                        <input type="number" id="p1" placeholder="Ex: 120">
+                    </div>
+                    <div class="form-group">
+                        <label>P2 - Fréquence après 1 min de repos (bpm)</label>
+                        <input type="number" id="p2" placeholder="Ex: 90">
+                    </div>
+                    <button class="btn-primary" onclick="calculerRuffier()">Calculer</button>
+                    
+                    <div id="ruffierResult" class="ruffier-result" style="display: none;">
+                        <h3>Résultat</h3>
+                        <div class="result-value">
+                            <span>Indice : </span>
+                            <span id="indiceValue" class="indice-value"></span>
+                        </div>
+                        <div id="interpretation" class="interpretation"></div>
+                        <button class="btn-secondary" onclick="resetRuffier()">Nouveau calcul</button>
+                    </div>
+                </div>
+                
+                <div class="ruffier-scale">
+                    <h3>Interprétation de l'indice</h3>
+                    <div class="scale-item scale-excellent">
+                        <strong>&lt; 0</strong> : Excellent
+                    </div>
+                    <div class="scale-item scale-good">
+                        <strong>0 à 5</strong> : Très bon
+                    </div>
+                    <div class="scale-item scale-average">
+                        <strong>5 à 10</strong> : Bon / Moyen
+                    </div>
+                    <div class="scale-item scale-fair">
+                        <strong>10 à 15</strong> : Faible
+                    </div>
+                    <div class="scale-item scale-poor">
+                        <strong>&gt; 15</strong> : Très faible
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal Nouvelle Sortie -->
+        <div id="modalSortie" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modalSortieTitle">Nouvelle sortie</h2>
+                <form id="formSortie">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type d'activité *</label>
+                            <select id="type_activite" required>
+                                <option value="velo">🚴 Vélo</option>
+                                <option value="pied">🏃 À pied</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Circuit</label>
+                            <select id="circuit_id">
+                                <option value="">-- Sélectionner --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date *</label>
+                            <input type="date" id="date_sortie" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Heure de départ *</label>
+                            <input type="time" id="heure_depart" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Durée (minutes) *</label>
+                            <input type="number" id="duree_minutes" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Distance (km) *</label>
+                            <input type="number" step="0.01" id="distance_km" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Vitesse moyenne (km/h)</label>
+                            <input type="number" step="0.01" id="vitesse_moyenne">
+                        </div>
+                        <div class="form-group">
+                            <label>Vitesse max (km/h)</label>
+                            <input type="number" step="0.01" id="vitesse_max">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dénivelé positif (m)</label>
+                        <input type="number" id="denivele_positif">
+                    </div>
+
+                    <h3>Pulsations cardiaques (minutes)</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sous seuil bas</label>
+                            <input type="number" id="pulsations_sous_seuil" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Zone normale</label>
+                            <input type="number" id="pulsations_zone_normale" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Au-dessus seuil haut</label>
+                            <input type="number" id="pulsations_au_dessus_seuil" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Calories</label>
+                            <input type="number" id="calories">
+                        </div>
+                        <div class="form-group">
+                            <label>Météo</label>
+                            <input type="text" id="meteo" placeholder="Ensoleillé, Nuageux...">
+                        </div>
+                        <div class="form-group">
+                            <label>Indice Ruffier-Dickson du matin</label>
+                            <input type="number" step="0.01" id="indice_ruffier_dickson" placeholder="Ex: 3.5">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="btnAnnulerSortie">Annuler</button>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Nouveau Circuit -->
+        <div id="modalCircuit" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modalCircuitTitle">Nouveau circuit</h2>
+                <form id="formCircuit">
+                    <div class="form-group">
+                        <label>Nom du circuit *</label>
+                        <input type="text" id="nom_circuit" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="description_circuit" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Distance habituelle (km)</label>
+                            <input type="number" step="0.01" id="distance_habituelle">
+                        </div>
+                        <div class="form-group">
+                            <label>Dénivelé habituel (m)</label>
+                            <input type="number" id="denivele_habituel">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type de terrain</label>
+                            <input type="text" id="type_terrain" placeholder="Route, Sentier, Mixte...">
+                        </div>
+                        <div class="form-group">
+                            <label>URL de la carte</label>
+                            <input type="url" id="carte_url" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="btnAnnulerCircuit">Annuler</button>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

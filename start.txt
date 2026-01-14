@@ -1,0 +1,19 @@
+=== SORTIES SERVER - DÉMARRAGE ===
+
+1. INSTALLER LES DÉPENDANCES
+   npm install
+
+2. CONFIGURER LA BASE DE DONNÉES
+   - Éditer le fichier .env avec vos paramètres MariaDB
+   - Créer la base de données (voir todo.txt pour le script SQL complet)
+
+3. DÉMARRER LE SERVEUR
+   npm start              (mode production)
+   npm run dev            (mode développement avec nodemon)
+
+4. TESTER
+   Le serveur démarre sur http://localhost:3003
+   API disponible sur /api/sorties et /api/circuits
+
+Consultez todo.txt pour la documentation complète (structure SQL, exemples API, etc.)
+Route de test : http://localhost:3003/
