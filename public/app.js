@@ -6,6 +6,7 @@ let circuits = [];
 let sorties = [];
 let configurations = [];
 let editingId = null;
+let modeEdition = false;
 
 // Initialisation
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadCircuits();
     loadSorties();
     loadConfigurations();
+    updateEditionMode(); // Désactiver les boutons par défaut
 });
 
 // Event Listeners
@@ -23,9 +25,23 @@ function setupEventListeners() {
     document.getElementById('btnCircuits').addEventListener('click', () => switchSection('circuits'));
     document.getElementById('btnRuffier').addEventListener('click', () => switchSection('ruffier'));
     
+    // Mode édition
+    document.getElementById('toggleEdition').addEventListener('change', (e) => {
+        modeEdition = e.target.checked;
+        updateEditionMode();
+    });
+    
     // Boutons nouveaux
-    document.getElementById('btnNouvelleSortie').addEventListener('click', () => openModalSortie());
-    document.getElementById('btnNouveauCircuit').addEventListener('click', () => openModalCircuit());
+    document.getElementById('btnNouvelleSortie').addEventListener('click', () => {
+        if (modeEdition) openModalSortie();
+    });
+    document.getElementById('btnNouveauCircuit').addEventListener('click', () => {
+        if (modeEdition) openModalCircuit();
+    });
+    
+    // Recherche
+    document.getElementById('searchSorties').addEventListener('input', (e) => searchItems('sorties', e.target.value));
+    document.getElementById('searchCircuits').addEventListener('input', (e) => searchItems('circuits', e.target.value));
     
     // Fermeture modals
     document.querySelectorAll('.close').forEach(btn => {
@@ -53,6 +69,11 @@ function setupEventListeners() {
     document.getElementById('formSortie').addEventListener('submit', handleSubmitSortie);
     document.getElementById('formConfig').addEventListener('submit', handleSubmitConfig);
     document.getElementById('formCircuit').addEventListener('submit', handleSubmitCircuit);
+    
+    // Gestion type d'activité
+    document.getElementById('type_activite').addEventListener('change', (e) => {
+        toggleFieldsByActivityType(e.target.value);
+    });
     
     // Filtres
     document.getElementById('filterType').addEventListener('change', filterSorties);
@@ -82,6 +103,73 @@ function switchSection(section) {
         'ruffier': 'sectionRuffier'
     };
     document.getElementById(sectionMap[section]).classList.add('active');
+    
+    // Show/hide sidebars based on section
+    document.getElementById('sidebarSorties').classList.remove('active');
+    document.getElementById('sidebarCircuits').classList.remove('active');
+    
+    if (section === 'sorties') {
+        document.getElementById('sidebarSorties').classList.add('active');
+    } else if (section === 'circuits') {
+        document.getElementById('sidebarCircuits').classList.add('active');
+    }
+}
+
+// Update edition mode
+function updateEditionMode() {
+    const buttons = document.querySelectorAll('.btn-primary, .btn-secondary, .btn-danger');
+    buttons.forEach(btn => {
+        if (modeEdition) {
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+            btn.style.pointerEvents = 'auto';
+        } else {
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+            btn.style.pointerEvents = 'none';
+        }
+    });
+}
+
+// Recherche
+function searchItems(type, query) {
+    const lowerQuery = query.toLowerCase();
+    if (type === 'sorties') {
+        const filtered = sorties.filter(s => 
+            (s.circuit_nom && s.circuit_nom.toLowerCase().includes(lowerQuery)) ||
+            (s.notes && s.notes.toLowerCase().includes(lowerQuery)) ||
+            (s.meteo && s.meteo.toLowerCase().includes(lowerQuery))
+        );
+        displaySorties(filtered);
+    } else if (type === 'circuits') {
+        const filtered = circuits.filter(c => 
+            c.nom.toLowerCase().includes(lowerQuery) ||
+            (c.description && c.description.toLowerCase().includes(lowerQuery)) ||
+            (c.type_terrain && c.type_terrain.toLowerCase().includes(lowerQuery))
+        );
+        displayCircuits(filtered);
+    }
+}
+
+// Toggle champs selon type d'activité
+function toggleFieldsByActivityType(typeActivite) {
+    const fieldDenivele = document.getElementById('field_denivele');
+    const fieldMeteo = document.getElementById('field_meteo');
+    const fieldCircuit = document.getElementById('field_circuit');
+    
+    if (typeActivite === 'rouleaux') {
+        fieldDenivele.style.visibility = 'hidden';
+        fieldMeteo.style.visibility = 'hidden';
+        fieldCircuit.style.visibility = 'hidden';
+        // Vider les valeurs
+        document.getElementById('denivele_positif').value = '';
+        document.getElementById('meteo').value = '';
+        document.getElementById('circuit_id').value = '';
+    } else {
+        fieldDenivele.style.visibility = 'visible';
+        fieldMeteo.style.visibility = 'visible';
+        fieldCircuit.style.visibility = 'visible';
+    }
 }
 
 // Chargement des circuits
@@ -135,15 +223,16 @@ async function loadConfigurations() {
 }
 
 // Affichage des circuits
-function displayCircuits() {
+function displayCircuits(filteredCircuits = null) {
     const container = document.getElementById('listeCircuits');
+    const data = filteredCircuits || circuits;
     
-    if (circuits.length === 0) {
+    if (data.length === 0) {
         container.innerHTML = '<div class="empty-state"><p>Aucun circuit enregistré</p></div>';
         return;
     }
     
-    container.innerHTML = circuits.map(circuit => `
+    container.innerHTML = data.map(circuit => `
         <div class="item-card">
             <div class="item-header">
                 <div>
@@ -190,7 +279,7 @@ function displaySorties(filteredSorties = null) {
             <div class="item-card">
                 <div class="item-header">
                     <div>
-                        <span class="item-badge badge-${sortie.type_activite}">${sortie.type_activite === 'velo' ? '🚴 Vélo' : '🏃 À pied'}</span>
+                        <span class="item-badge badge-${sortie.type_activite}">${sortie.type_activite === 'velo' ? '🚴 Vélo' : sortie.type_activite === 'pied' ? '🏃 À pied' : '🎡 Rouleaux'}</span>
                         <span style="color: var(--text-secondary);">${date} - ${sortie.heure_depart}</span>
                         ${sortie.circuit_nom ? `<h3 class="item-title" style="margin-top: 8px;">${sortie.circuit_nom}</h3>` : ''}
                     </div>
@@ -222,9 +311,30 @@ function displaySorties(filteredSorties = null) {
                     </div>` : ''}
                     ${sortie.calories ? `<div class="detail-item">
                         <span class="detail-label">Calories</span>
-                        <span class="detail-value">${sortie.calories}</span>
+                        <span class="detail-value">${sortie.calories} kcal</span>
+                    </div>` : ''}
+                    ${sortie.indice_ruffier_dickson ? `<div class="detail-item">
+                        <span class="detail-label">Indice Ruffier</span>
+                        <span class="detail-value">${sortie.indice_ruffier_dickson}</span>
+                    </div>` : ''}
+                    ${sortie.pulsations_sous_seuil > 0 ? `<div class="detail-item">
+                        <span class="detail-label">⬇️ Sous seuil</span>
+                        <span class="detail-value">${sortie.pulsations_sous_seuil} min</span>
+                    </div>` : ''}
+                    ${sortie.pulsations_zone_normale > 0 ? `<div class="detail-item">
+                        <span class="detail-label">✓ Zone normale</span>
+                        <span class="detail-value">${sortie.pulsations_zone_normale} min</span>
+                    </div>` : ''}
+                    ${sortie.pulsations_au_dessus_seuil > 0 ? `<div class="detail-item">
+                        <span class="detail-label">⬆️ Au-dessus</span>
+                        <span class="detail-value">${sortie.pulsations_au_dessus_seuil} min</span>
+                    </div>` : ''}
+                    ${sortie.meteo ? `<div class="detail-item">
+                        <span class="detail-label">Météo</span>
+                        <span class="detail-value">${sortie.meteo}</span>
                     </div>` : ''}
                 </div>
+                ${sortie.notes ? `<div class="item-notes">📝 ${sortie.notes}</div>` : ''}
             </div>
         `;
     }).join('');
@@ -329,9 +439,11 @@ function openModalSortie(sortie = null) {
         document.getElementById('meteo').value = sortie.meteo || '';
         document.getElementById('circuit_id').value = sortie.circuit_id || '';
         document.getElementById('notes').value = sortie.notes || '';
+        toggleFieldsByActivityType(sortie.type_activite);
     } else {
         form.reset();
         document.getElementById('date_sortie').valueAsDate = new Date();
+        toggleFieldsByActivityType('velo');
     }
     
     modal.classList.add('active');
@@ -392,6 +504,7 @@ async function handleSubmitConfig(e) {
 
 // Suppression configuration
 async function deleteConfiguration(date) {
+    if (!modeEdition) return;
     if (!confirm('Supprimer cette configuration ?')) return;
     
     try {
@@ -410,22 +523,24 @@ async function deleteConfiguration(date) {
 async function handleSubmitSortie(e) {
     e.preventDefault();
     
+    const typeActivite = document.getElementById('type_activite').value;
+    
     const data = {
-        type_activite: document.getElementById('type_activite').value,
+        type_activite: typeActivite,
         date_sortie: document.getElementById('date_sortie').value,
         heure_depart: document.getElementById('heure_depart').value,
         duree_minutes: parseInt(document.getElementById('duree_minutes').value),
         distance_km: parseFloat(document.getElementById('distance_km').value),
         vitesse_moyenne: parseFloat(document.getElementById('vitesse_moyenne').value) || null,
         vitesse_max: parseFloat(document.getElementById('vitesse_max').value) || null,
-        denivele_positif: parseInt(document.getElementById('denivele_positif').value) || null,
+        denivele_positif: typeActivite === 'rouleaux' ? null : (parseInt(document.getElementById('denivele_positif').value) || null),
         pulsations_sous_seuil: parseInt(document.getElementById('pulsations_sous_seuil').value) || 0,
         pulsations_zone_normale: parseInt(document.getElementById('pulsations_zone_normale').value) || 0,
         pulsations_au_dessus_seuil: parseInt(document.getElementById('pulsations_au_dessus_seuil').value) || 0,
         calories: parseInt(document.getElementById('calories').value) || null,
         indice_ruffier_dickson: parseFloat(document.getElementById('indice_ruffier_dickson').value) || null,
-        meteo: document.getElementById('meteo').value || null,
-        circuit_id: document.getElementById('circuit_id').value || null,
+        meteo: typeActivite === 'rouleaux' ? null : (document.getElementById('meteo').value || null),
+        circuit_id: typeActivite === 'rouleaux' ? null : (document.getElementById('circuit_id').value || null),
         notes: document.getElementById('notes').value || null
     };
     
@@ -485,17 +600,20 @@ async function handleSubmitCircuit(e) {
 
 // Edition
 async function editSortie(id) {
+    if (!modeEdition) return;
     const sortie = sorties.find(s => s.id === id);
     if (sortie) openModalSortie(sortie);
 }
 
 async function editCircuit(id) {
+    if (!modeEdition) return;
     const circuit = circuits.find(c => c.id === id);
     if (circuit) openModalCircuit(circuit);
 }
 
 // Suppression
 async function deleteSortie(id) {
+    if (!modeEdition) return;
     if (!confirm('Supprimer cette sortie ?')) return;
     
     try {
@@ -511,6 +629,7 @@ async function deleteSortie(id) {
 }
 
 async function deleteCircuit(id) {
+    if (!modeEdition) return;
     if (!confirm('Supprimer ce circuit ? Les sorties associées ne seront pas supprimées.')) return;
     
     try {

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS circuits (
 -- Table des sorties
 CREATE TABLE IF NOT EXISTS sorties (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    type_activite ENUM('velo', 'pied') NOT NULL,
+    type_activite ENUM('velo', 'pied', 'rouleaux') NOT NULL,
     date_sortie DATE NOT NULL,
     heure_depart TIME NOT NULL,
     duree_minutes INT NOT NULL COMMENT 'Durée du parcours en minutes',
