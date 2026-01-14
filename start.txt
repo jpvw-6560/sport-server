@@ -1,19 +1,27 @@
-=== SORTIES SERVER - DÉMARRAGE ===
+=== SORTIES SERVER - DÉPLOIEMENT ===
 
-1. INSTALLER LES DÉPENDANCES
-   npm install
+Répertoire:
+cd Documents/node_appli/sorties_server
 
-2. CONFIGURER LA BASE DE DONNÉES
-   - Éditer le fichier .env avec vos paramètres MariaDB
-   - Créer la base de données (voir todo.txt pour le script SQL complet)
+Démarrage:
+npm start &
 
-3. DÉMARRER LE SERVEUR
-   npm start              (mode production)
-   npm run dev            (mode développement avec nodemon)
+Arrêt:
+pkill -f 'node.*sorties_server'
 
-4. TESTER
-   Le serveur démarre sur http://localhost:3003
-   API disponible sur /api/sorties et /api/circuits
+Vérifier le serveur:
+ss -tlnp | grep :3003
+lsof -i :3003
 
-Consultez todo.txt pour la documentation complète (structure SQL, exemples API, etc.)
-Route de test : http://localhost:3003/
+Accès:
+http://localhost:3003/
+
+========================================
+DOCUMENTATION COMPLÈTE
+========================================
+
+Voir les fichiers dans le répertoire documentation/ :
+- 01-structure.txt : Architecture MVC et dépendances
+- 02-database.txt : Schéma SQL et données d'exemple
+- 03-api.txt : Endpoints et exemples de requêtes
+- 04-fonctionnalites.txt : Liste des fonctionnalités

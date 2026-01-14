@@ -1,0 +1,107 @@
+=== API ENDPOINTS ===
+
+🌐 BASE URL : http://localhost:3003
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SORTIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GET    /api/sorties        - Récupérer toutes les sorties (avec infos circuit)
+GET    /api/sorties/:id    - Récupérer une sortie par ID
+POST   /api/sorties        - Créer une nouvelle sortie
+PUT    /api/sorties/:id    - Mettre à jour une sortie
+DELETE /api/sorties/:id    - Supprimer une sortie
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CIRCUITS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GET    /api/circuits          - Récupérer tous les circuits
+GET    /api/circuits/:id      - Récupérer un circuit par ID
+GET    /api/circuits/:id/stats - Récupérer un circuit avec ses statistiques
+POST   /api/circuits          - Créer un nouveau circuit
+PUT    /api/circuits/:id      - Mettre à jour un circuit
+DELETE /api/circuits/:id      - Supprimer un circuit
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONFIGURATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GET    /api/configurations           - Récupérer toutes les configurations
+GET    /api/configurations/latest    - Récupérer la dernière configuration
+GET    /api/configurations/:date     - Récupérer une configuration par date
+POST   /api/configurations           - Créer ou mettre à jour une configuration
+DELETE /api/configurations/:date     - Supprimer une configuration
+
+📝 EXEMPLES DE REQUÊTES :
+
+════════════════════════════════════════
+CRÉER UNE SORTIE VÉLO
+════════════════════════════════════════
+POST /api/sorties
+{
+    "type_activite": "velo",
+    "date_sortie": "2026-01-15",
+    "heure_depart": "09:00:00",
+    "duree_minutes": 90,
+    "distance_km": 32.5,
+    "vitesse_moyenne": 21.67,
+    "vitesse_max": 45.2,
+    "denivele_positif": 520,
+    "pulsations_sous_seuil": 12,
+    "pulsations_zone_normale": 65,
+    "pulsations_au_dessus_seuil": 13,
+    "calories": 780,
+    "meteo": "Ensoleillé",
+    "indice_ruffier_dickson": 3.5,
+    "circuit_id": 4,
+    "notes": "Très bonne sortie malgré le vent"
+}
+
+════════════════════════════════════════
+CRÉER UNE SORTIE À PIED
+════════════════════════════════════════
+POST /api/sorties
+{
+    "type_activite": "pied",
+    "date_sortie": "2026-01-16",
+    "heure_depart": "07:30:00",
+    "duree_minutes": 50,
+    "distance_km": 7.2,
+    "vitesse_moyenne": 8.64,
+    "vitesse_max": 11.8,
+    "denivele_positif": 95,
+    "pulsations_sous_seuil": 8,
+    "pulsations_zone_normale": 38,
+    "pulsations_au_dessus_seuil": 4,
+    "calories": 350,
+    "meteo": "Nuageux",
+    "circuit_id": 2,
+    "notes": null
+}
+
+════════════════════════════════════════
+CRÉER UN CIRCUIT
+════════════════════════════════════════
+POST /api/circuits
+{
+    "nom": "Montée du col",
+    "description": "Circuit avec montée difficile",
+    "distance_habituelle": 45.0,
+    "denivele_habituel": 850,
+    "type_terrain": "Route",
+    "carte_url": "https://example.com/col"
+}
+
+════════════════════════════════════════
+CRÉER/MODIFIER UNE CONFIGURATION
+════════════════════════════════════════
+POST /api/configurations
+{
+    "date": "2026-01-15",
+    "poids": 72.5,
+    "pulsations_repos": 55,
+    "pulsations_max": 185,
+    "seuil_bas": 130,
+    "seuil_haut": 165
+}

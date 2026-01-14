@@ -1,0 +1,37 @@
+=== STRUCTURE MVC ===
+
+📁 ARCHITECTURE :
+├── server.js (fichier principal)
+├── config/
+│   └── database.js (connexion MariaDB)
+├── models/
+│   ├── Sortie.js (modèle sorties)
+│   ├── Circuit.js (modèle circuits)
+│   └── Configuration.js (modèle configuration)
+├── controllers/
+│   ├── sortiesController.js (logique sorties)
+│   ├── circuitsController.js (logique circuits)
+│   └── configurationsController.js (logique configuration)
+├── routes/
+│   ├── sortiesRoutes.js (routes API sorties)
+│   ├── circuitsRoutes.js (routes API circuits)
+│   └── configurationsRoutes.js (routes API configurations)
+└── public/
+    ├── index.html (interface utilisateur)
+    ├── styles.css (styles dark mode)
+    └── app.js (logique frontend)
+
+📦 DÉPENDANCES :
+- express: Framework web
+- mariadb: Driver base de données
+- dotenv: Variables d'environnement
+- cors: Gestion CORS
+- body-parser: Parsing JSON
+
+🔧 CONFIGURATION :
+Fichier .env requis :
+PORT=3003
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=votre_mot_de_passe
+DB_NAME=sorties_db

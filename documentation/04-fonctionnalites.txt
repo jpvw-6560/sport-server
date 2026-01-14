@@ -1,0 +1,54 @@
+=== FONCTIONNALITÉS ===
+
+🚴 SUIVI DES SORTIES SPORTIVES :
+- Enregistrement complet des sorties vélo/course à pied
+- Suivi détaillé : distance, durée, vitesse (moy/max), dénivelé
+- Zones cardiaques : temps passé sous/dans/au-dessus des seuils
+- Calories brûlées
+- Conditions météo
+- Notes personnalisées
+
+🗺️ GESTION DES CIRCUITS :
+- Création de circuits favoris réutilisables
+- Description et caractéristiques (distance, dénivelé, terrain)
+- Lien optionnel vers carte en ligne
+- Statistiques automatiques par circuit (nombre de sorties, moyennes, records)
+- Liaison automatique entre sorties et circuits
+
+⚙️ CONFIGURATION PHYSIOLOGIQUE :
+- Suivi du poids corporel
+- Zones de fréquence cardiaque personnalisées
+  * FC repos
+  * FC max
+  * Seuil bas (début zone normale)
+  * Seuil haut (début zone intense)
+- Historique des configurations par date
+- Pré-remplissage automatique avec dernière config
+
+🧮 CALCULATRICE RUFFIER-DICKSON :
+- Test de condition physique matinale
+- Trois mesures de pulsations (P0, P1, P2)
+- Calcul automatique de l'indice : ((P0 + P1 + P2) - 200) / 10
+- Interprétation en 5 niveaux :
+  * < 0 : Excellent
+  * 0-5 : Très bon
+  * 5-10 : Bon/Moyen
+  * 10-15 : Faible
+  * > 15 : Très faible
+- Enregistrement de l'indice du jour avec chaque sortie
+
+🎨 INTERFACE UTILISATEUR :
+- Design dark mode moderne
+- Navigation par onglets (Sorties, Circuits, Configuration, Ruffier)
+- Navbar sticky pour accès rapide
+- Formulaires modaux pour création/édition
+- Affichage en cartes avec toutes les infos
+- Filtrage des sorties par type et circuit
+- Responsive design
+
+📊 STATISTIQUES :
+- Vue d'ensemble des performances
+- Historique complet des sorties
+- Comparaison entre sorties sur même circuit
+- Évolution du poids et des zones cardiaques
+- Suivi de l'indice Ruffier-Dickson
